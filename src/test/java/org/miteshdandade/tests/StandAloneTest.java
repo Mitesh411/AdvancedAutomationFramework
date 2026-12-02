@@ -1,6 +1,5 @@
 package org.miteshdandade.tests;
 
-import org.miteshdandade.pageobjects.LandingPage;
 import java.time.Duration;
 import java.util.List;
 
@@ -22,7 +21,6 @@ public class StandAloneTest {
         driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
         driver.manage().window().maximize();
         driver.get("https://rahulshettyacademy.com/client");
-        LandingPage landingPage = new LandingPage(driver);
         driver.findElement(By.id("userEmail")).sendKeys("anshika@gmail.com");
         driver.findElement(By.id("userPassword")).sendKeys("Iamking@000");
         driver.findElement(By.id("login")).click();

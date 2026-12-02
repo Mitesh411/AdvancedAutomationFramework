@@ -2,6 +2,7 @@ package org.miteshdandade.data;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.List;
 
@@ -11,27 +12,21 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 public class DataReader {
 
-
-    public List<HashMap<String, String>> getJsonDataToMap() throws IOException
-    {
-        //read json to string
-        String jsonContent = 	FileUtils.readFileToString(new File(System.getProperty("user.dir")+"//src//test//java//org//miteshdandade//data//PurchaseOrder.json"),
-                StandardCharsets.UTF_8);
-
-        //C:\Users\admin\AquaProjects\AdvancedAutomationFramework\src\test\java\org\miteshdandade\data\PurchaseOrder.json
-        //String to HashMap- Jackson Datbind
-
+    /**
+     * Reads a JSON array file into a list of key-value maps.
+     */
+    public static List<HashMap<String, String>> getJsonDataToMap(String filePath) throws IOException {
+        String jsonContent = FileUtils.readFileToString(new File(filePath), StandardCharsets.UTF_8);
         ObjectMapper mapper = new ObjectMapper();
-        List<HashMap<String, String>> data = mapper.readValue(jsonContent, new TypeReference<List<HashMap<String, String>>>() {
+        return mapper.readValue(jsonContent, new TypeReference<List<HashMap<String, String>>>() {
         });
-        return data;
+    }
 
-        //{map, map}
-
-
-
-
-
-
+    public List<HashMap<String, String>> getJsonDataToMap() throws IOException {
+        String defaultPath = Paths.get(
+                System.getProperty("user.dir"),
+                "src", "test", "java", "org", "miteshdandade", "data", "PurchaseOrder.json"
+        ).toString();
+        return getJsonDataToMap(defaultPath);
     }
 }

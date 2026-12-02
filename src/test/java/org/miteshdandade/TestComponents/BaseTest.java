@@ -1,12 +1,12 @@
 package org.miteshdandade.TestComponents;
 
+import org.miteshdandade.data.DataReader;
 import org.miteshdandade.pageobjects.LandingPage;
 import org.testng.annotations.AfterMethod;
 
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
@@ -23,8 +23,6 @@ import org.openqa.selenium.edge.EdgeDriver;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.testng.annotations.BeforeMethod;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 public class BaseTest {
     public WebDriver driver;
     public LandingPage landingPage;
@@ -71,19 +69,7 @@ public class BaseTest {
 
     public List<HashMap<String, String>> getJsonDataToMap(String filePath) throws IOException
     {
-        //read json to string
-        String jsonContent = 	FileUtils.readFileToString(new File(filePath),
-                StandardCharsets.UTF_8);
-
-        //String to HashMap- Jackson Databind
-
-        ObjectMapper mapper = new ObjectMapper();
-        List<HashMap<String, String>> data = mapper.readValue(jsonContent, new TypeReference<List<HashMap<String, String>>>() {
-        });
-        return data;
-
-        //{map, map}
-
+        return DataReader.getJsonDataToMap(filePath);
     }
 
     public String getScreenshot(String testCaseName,WebDriver driver) throws IOException
