@@ -21,7 +21,6 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -63,8 +62,6 @@ public class BaseTest {
             throw new IllegalArgumentException("Unsupported browser configured: " + browserName);
         }
 
-        int implicitWaitSeconds = ConfigReader.getInt("implicitWaitSeconds", 10);
-        webDriver.manage().timeouts().implicitlyWait(Duration.ofSeconds(implicitWaitSeconds));
         webDriver.manage().window().maximize();
         driverThreadLocal.set(webDriver);
         return webDriver;

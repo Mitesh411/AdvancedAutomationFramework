@@ -2,6 +2,7 @@ package org.miteshdandade.tests;
 import org.miteshdandade.TestComponents.Retry;
 import org.miteshdandade.pageobjects.CartPage;
 import org.miteshdandade.pageobjects.ProductCatalogue;
+import org.miteshdandade.pageobjects.ProductNotFoundException;
 import org.testng.annotations.Test;
 import java.io.IOException;
 import java.util.List;
@@ -37,13 +38,15 @@ public class ErrorValidationsTest extends BaseTest {
 
     }
 
-    @Test(expectedExceptions = NullPointerException.class)
+    @Test(expectedExceptions = ProductNotFoundException.class)
     public void ProductNotFoundValidation() throws IOException, InterruptedException
     {
 
         String productName = "FAKE PRODUCT NOT EXIST";
         ProductCatalogue productCatalogue = landingPage.loginApplication("rahulshetty@gmail.com", "Iamking@000");
         productCatalogue.addProductToCart(productName);
+    }
+
     @Test(groups= {"ErrorHandling"})
     public void EmptyCredentialsValidation() throws IOException, InterruptedException {
         landingPage.loginApplication("", "");

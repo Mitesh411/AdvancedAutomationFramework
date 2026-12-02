@@ -48,11 +48,12 @@ public class ProductCatalogue extends AbstractComponent {
     public void addProductToCart(String productName)
     {
         WebElement prod = getProductByName(productName);
+        if (prod == null) {
+            throw new ProductNotFoundException(productName);
+        }
         prod.findElement(addToCart).click();
         waitForElementToAppear(toastMessage);
         waitForElementToDisappear(spinner);
-
-
     }
 
 }
