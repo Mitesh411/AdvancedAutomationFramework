@@ -8,6 +8,7 @@ import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
 import java.io.IOException;
+import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.List;
 
@@ -55,7 +56,11 @@ public class SubmitOrderTest extends BaseTest {
     {
 
 
-        List<HashMap<String,String>> data = getJsonDataToMap(System.getProperty("user.dir")+"//src//test//java//org//miteshdandade//data//PurchaseOrder.json");
+        String dataPath = Paths.get(
+                System.getProperty("user.dir"),
+                "src", "test", "java", "org", "miteshdandade", "data", "PurchaseOrder.json"
+        ).toString();
+        List<HashMap<String, String>> data = getJsonDataToMap(dataPath);
         return new Object[][]  {{data.get(0)}, {data.get(1) } };
 
     }

@@ -5,6 +5,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import java.io.File;
+import java.nio.file.Paths;
 
 public class ExtentReporterNGTest {
 
@@ -29,7 +30,7 @@ public class ExtentReporterNGTest {
         ExtentReports extent = ExtentReporterNG.getReportObject();
         extent.flush(); // This should create the report file
 
-        String path = System.getProperty("user.dir") + "//reports//index.html";
+        String path = Paths.get(System.getProperty("user.dir"), "reports", "index.html").toString();
         File reportFile = new File(path);
 
         Assert.assertTrue(reportFile.exists(), "Report file index.html should be created at " + path);

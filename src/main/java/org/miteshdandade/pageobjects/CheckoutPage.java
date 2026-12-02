@@ -8,6 +8,8 @@ import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 
+import java.util.List;
+
 public class CheckoutPage extends AbstractComponent {
     WebDriver driver;
 
@@ -24,16 +26,20 @@ public class CheckoutPage extends AbstractComponent {
     @FindBy(css = "[placeholder='Select Country']")
     private WebElement country;
 
-    @FindBy(xpath = "(//button[contains(@class,'ta-item')])[2]")
-    private WebElement selectCountry;
+    @FindBy(css = ".ta-results button.ta-item")
+    private List<WebElement> countryOptions;
 
     private By results = By.cssSelector(".ta-results");
 
     public void selectCountry(String countryName) {
         Actions a = new Actions(driver);
         a.sendKeys(country, countryName).build().perform();
-        waitForElementToAppear(By.cssSelector(".ta-results"));
-        selectCountry.click();
+        waitForElementToAppear(results);
+        WebElement matchedCountry = countryOptions.stream()
+                .filter(option -> option.getText().trim().equalsIgnoreCase(countryName.trim()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Country not found in dropdown: " + countryName));
+        matchedCountry.click();
     }
 
     public ConfirmationPage submitOrder()

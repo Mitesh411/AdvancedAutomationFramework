@@ -1,6 +1,7 @@
 package org.miteshdandade.AbstractComponents;
 
 import org.miteshdandade.pageobjects.OrderPage;
+import org.miteshdandade.resources.ConfigReader;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -32,16 +33,20 @@ public class AbstractComponent {
     WebElement orderHeader;
 
 
+    private Duration getExplicitWaitDuration() {
+        return Duration.ofSeconds(ConfigReader.getInt("explicitWaitSeconds", 5));
+    }
+
     public void waitForElementToAppear(By findBy) {
 
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
+        WebDriverWait wait = new WebDriverWait(driver, getExplicitWaitDuration());
         wait.until(ExpectedConditions.visibilityOfElementLocated(findBy));
 
     }
 
     public void waitForWebElementToAppear(WebElement findBy) {
 
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
+        WebDriverWait wait = new WebDriverWait(driver, getExplicitWaitDuration());
         wait.until(ExpectedConditions.visibilityOf(findBy));
 
     }
@@ -61,7 +66,7 @@ public class AbstractComponent {
     }
     public void waitForElementToDisappear(WebElement ele)
     {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
+        WebDriverWait wait = new WebDriverWait(driver, getExplicitWaitDuration());
         wait.until(ExpectedConditions.invisibilityOf(ele));
     }
 }

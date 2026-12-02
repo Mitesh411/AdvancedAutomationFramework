@@ -1,6 +1,7 @@
 package org.miteshdandade.pageobjects;
 
 import org.miteshdandade.AbstractComponents.AbstractComponent;
+import org.miteshdandade.resources.ConfigReader;
 
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
@@ -66,6 +67,6 @@ public class LandingPage extends AbstractComponent {
 
     public void goTo()
     {
-        driver.get("https://rahulshettyacademy.com/client");
+        driver.get(ConfigReader.getOrDefault("baseUrl", "https://rahulshettyacademy.com/client"));
     }
 }

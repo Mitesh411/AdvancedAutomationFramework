@@ -35,24 +35,24 @@ public class Listeners extends BaseTest implements ITestListener {
     public void onTestFailure(ITestResult result) {
         extentTest.get().fail(result.getThrowable());//
 
+        WebDriver testDriver = null;
         try {
-            driver = (WebDriver) result.getTestClass().getRealClass().getField("driver")
-                    .get(result.getInstance());
-
+            Object instance = result.getInstance();
+            if (instance instanceof BaseTest) {
+                testDriver = ((BaseTest) instance).getDriver();
+            }
         } catch (Exception e1) {
             logger.error("Failed to retrieve driver from test class: ", e1);
         }
 
-
-
-        String filePath = null;
-        try {
-
-            filePath = getScreenshot(result.getMethod().getMethodName(),driver);
-        } catch (IOException e) {
-            logger.error("Failed to capture screenshot: ", e);
+        if (testDriver != null) {
+            try {
+                String filePath = getScreenshot(result.getMethod().getMethodName(), testDriver);
+                extentTest.get().addScreenCaptureFromPath(filePath, result.getMethod().getMethodName());
+            } catch (IOException e) {
+                logger.error("Failed to capture screenshot: ", e);
+            }
         }
-        extentTest.get().addScreenCaptureFromPath(filePath, result.getMethod().getMethodName());
 
 
         //Screenshot, Attach to report

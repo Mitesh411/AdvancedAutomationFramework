@@ -1,26 +1,24 @@
-FROM openjdk:21-jdk-slim
+FROM maven:3.9-eclipse-temurin-21
 
-
-RUN apt-get update && apt-get install -y \
+# Install Google Chrome and minimal runtime dependencies for headless Selenium execution
+RUN apt-get update && apt-get install -y --no-install-recommends \
     wget \
-    unzip \
-    xvfb \
-    libxi6 \
-    libgconf-2-4 \
+    gnupg \
+    ca-certificates \
+    && wget -q -O - https://dl.google.com/linux/linux_signing_key.pub | gpg --dearmor -o /usr/share/keyrings/google-chrome.gpg \
+    && echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] http://dl.google.com/linux/chrome/deb/ stable main" > /etc/apt/sources.list.d/google-chrome.list \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends google-chrome-stable \
     && rm -rf /var/lib/apt/lists/*
 
-RUN wget -O /tmp/geckodriver.tar.gz https://github.com/mozilla/geckodriver/releases/download/v0.26.0/geckodriver-v0.26.0-linux64.tar.gz \
-    && rm -rf /opt/geckodriver \
-    && tar -C /opt -zxvf /tmp/geckodriver.tar.gz \
-    && rm /tmp/geckodriver.tar.gz \
-    && chmod 755 /opt/geckodriver \
-    && ln -fs /opt/geckodriver /usr/bin/geckodriver
-
-ENV GECKODRIVER_PATH="/usr/bin/geckodriver"
-
-COPY . /app
 WORKDIR /app
 
-RUN mvn clean package
+# Cache Maven dependencies first for faster rebuilds
+COPY pom.xml .
+RUN mvn dependency:go-offline -B
 
-CMD ["mvn", "test"]
+# Copy project source and test suites
+COPY . .
+
+# Run TestNG suite in headless Chrome using Selenium 4's built-in Selenium Manager
+CMD ["mvn", "test", "-Dbrowser=chromeheadless"]
