@@ -2,6 +2,7 @@ package org.miteshdandade.tests;
 
 import org.miteshdandade.TestComponents.BaseTest;
 import org.miteshdandade.pageobjects.*;
+import org.miteshdandade.resources.ConfigReader;
 import org.openqa.selenium.WebElement;
 import org.testng.Assert;
 import org.testng.annotations.DataProvider;
@@ -39,8 +40,9 @@ public class SubmitOrderTest extends BaseTest {
     @Test(dependsOnMethods= {"submitOrder"})
     public void OrderHistoryTest()
     {
-        //"ZARA COAT 3";
-        ProductCatalogue productCatalogue = landingPage.loginApplication("anshika@gmail.com", "Iamking@000");
+        ProductCatalogue productCatalogue = landingPage.loginApplication(
+                ConfigReader.getRequired("testUserEmail"),
+                ConfigReader.getRequired("testUserPassword"));
         OrderPage ordersPage = productCatalogue.goToOrdersPage();
         Assert.assertTrue(ordersPage.VerifyOrderDisplay(productName));
 

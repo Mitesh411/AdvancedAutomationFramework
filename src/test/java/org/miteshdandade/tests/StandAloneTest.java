@@ -3,6 +3,7 @@ package org.miteshdandade.tests;
 import java.time.Duration;
 import java.util.List;
 
+import org.miteshdandade.resources.ConfigReader;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -20,9 +21,9 @@ public class StandAloneTest {
         WebDriver driver = new ChromeDriver();
         driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
         driver.manage().window().maximize();
-        driver.get("https://rahulshettyacademy.com/client");
-        driver.findElement(By.id("userEmail")).sendKeys("anshika@gmail.com");
-        driver.findElement(By.id("userPassword")).sendKeys("Iamking@000");
+        driver.get(ConfigReader.getOrDefault("baseUrl", "https://rahulshettyacademy.com/client"));
+        driver.findElement(By.id("userEmail")).sendKeys(ConfigReader.getRequired("testUserEmail"));
+        driver.findElement(By.id("userPassword")).sendKeys(ConfigReader.getRequired("testUserPassword"));
         driver.findElement(By.id("login")).click();
         WebDriverWait wait = new WebDriverWait(driver,Duration.ofSeconds(5));
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".mb-3")));

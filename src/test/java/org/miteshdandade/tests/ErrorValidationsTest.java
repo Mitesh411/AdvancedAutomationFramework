@@ -10,13 +10,15 @@ import java.util.List;
 import org.openqa.selenium.WebElement;
 import org.testng.Assert;
 import org.miteshdandade.TestComponents.BaseTest;
+import org.miteshdandade.resources.ConfigReader;
 
 public class ErrorValidationsTest extends BaseTest {
     @Test(groups= {"ErrorHandling"},retryAnalyzer= Retry.class)
     public void LoginErrorValidation() throws IOException, InterruptedException {
 
-
-        landingPage.loginApplication("anshika@gmail.com", "Iamki000");
+        landingPage.loginApplication(
+                ConfigReader.getRequired("testUserEmail"),
+                ConfigReader.getOrDefault("invalidTestPassword", "invalid_pass_placeholder"));
         Assert.assertEquals("Incorrect email or password.", landingPage.getErrorMessage());
 
     }
@@ -27,7 +29,9 @@ public class ErrorValidationsTest extends BaseTest {
     {
 
         String productName = "ZARA COAT 3";
-        ProductCatalogue productCatalogue = landingPage.loginApplication("rahulshetty@gmail.com", "Iamking@000");
+        ProductCatalogue productCatalogue = landingPage.loginApplication(
+                ConfigReader.getRequired("secondaryUserEmail"),
+                ConfigReader.getRequired("secondaryUserPassword"));
         List<WebElement> products = productCatalogue.getProductList();
         productCatalogue.addProductToCart(productName);
         CartPage cartPage = productCatalogue.goToCartPage();
@@ -43,7 +47,9 @@ public class ErrorValidationsTest extends BaseTest {
     {
 
         String productName = "FAKE PRODUCT NOT EXIST";
-        ProductCatalogue productCatalogue = landingPage.loginApplication("rahulshetty@gmail.com", "Iamking@000");
+        ProductCatalogue productCatalogue = landingPage.loginApplication(
+                ConfigReader.getRequired("secondaryUserEmail"),
+                ConfigReader.getRequired("secondaryUserPassword"));
         productCatalogue.addProductToCart(productName);
     }
 

@@ -67,6 +67,51 @@ public final class ConfigReader {
         return (value != null && !value.isBlank()) ? value : defaultValue;
     }
 
+    public static String getRequired(String key) {
+        String value = get(key);
+        if (value == null || value.isBlank()) {
+            throw new IllegalStateException(
+                    "Missing required configuration '" + key + "'. Provide via -D" + key
+                            + "=... or environment variable " + toEnvKey(key));
+        }
+        return value;
+    }
+
+    /**
+     * Resolves ${KEY} or ${KEY:default} placeholders using ConfigReader lookup.
+     */
+    public static String resolvePlaceholders(String input) {
+        if (input == null || !input.contains("${")) {
+            return input;
+        }
+        StringBuilder result = new StringBuilder();
+        int idx = 0;
+        while (idx < input.length()) {
+            int start = input.indexOf("${", idx);
+            if (start < 0) {
+                result.append(input.substring(idx));
+                break;
+            }
+            result.append(input, idx, start);
+            int end = input.indexOf('}', start + 2);
+            if (end < 0) {
+                result.append(input.substring(start));
+                break;
+            }
+            String token = input.substring(start + 2, end);
+            int colon = token.indexOf(':');
+            if (colon >= 0) {
+                String key = token.substring(0, colon).trim();
+                String def = token.substring(colon + 1);
+                result.append(getOrDefault(key, def));
+            } else {
+                result.append(getRequired(token.trim()));
+            }
+            idx = end + 1;
+        }
+        return result.toString();
+    }
+
     public static int getInt(String key, int defaultValue) {
         String value = get(key);
         if (value == null || value.isBlank()) {

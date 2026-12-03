@@ -10,6 +10,9 @@ import org.openqa.selenium.WebDriver;
 import org.testng.ITestContext;
 import org.testng.ITestListener;
 import org.testng.ITestResult;
+import org.testng.SkipException;
+
+import java.util.List;
 
 import com.aventstack.extentreports.ExtentReports;
 import com.aventstack.extentreports.ExtentTest;
@@ -23,16 +26,23 @@ public class Listeners extends BaseTest implements ITestListener {
     public void onTestStart(ITestResult result) {
         test = extent.createTest(result.getMethod().getMethodName());
         extentTest.set(test);//unique thread id(ErrorValidationTest)->test
+        if (FlakinessTracker.getInstance().isQuarantined(result)) {
+            String msg = "Test quarantined due to chronic flakiness: " + FlakinessTracker.getTestId(result);
+            extentTest.get().log(Status.SKIP, msg);
+            throw new SkipException(msg);
+        }
     }
 
     @Override
     public void onTestSuccess(ITestResult result) {
+        FlakinessTracker.getInstance().recordOutcome(result, true);
         extentTest.get().log(Status.PASS, "Test Passed");
 
     }
 
     @Override
     public void onTestFailure(ITestResult result) {
+        FlakinessTracker.getInstance().recordOutcome(result, false);
         extentTest.get().fail(result.getThrowable());//
 
         WebDriver testDriver = null;
@@ -77,6 +87,23 @@ public class Listeners extends BaseTest implements ITestListener {
 
     @Override
     public void onFinish(ITestContext context) {
+        FlakinessTracker tracker = FlakinessTracker.getInstance();
+        tracker.save();
+        List<FlakinessTracker.TestMetrics> topFlaky = tracker.getTopFlakyTests(5);
+        if (!topFlaky.isEmpty()) {
+            StringBuilder summary = new StringBuilder();
+            for (FlakinessTracker.TestMetrics m : topFlaky) {
+                if (summary.length() > 0) {
+                    summary.append(" | ");
+                }
+                summary.append(m.testId)
+                        .append(" (rate=")
+                        .append(String.format("%.0f%%", m.flakinessRate() * 100))
+                        .append(", retries=").append(m.retries)
+                        .append(", quarantined=").append(m.quarantined).append(")");
+            }
+            extent.setSystemInfo("Top Flaky Tests", summary.toString());
+        }
         extent.flush();
 
     }

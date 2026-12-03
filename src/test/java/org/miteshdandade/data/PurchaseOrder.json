@@ -1,16 +1,12 @@
 [
   {
-    "email" : "anshika@gmail.com",
-    "password": "Iamking@000",
-    "product" : "ZARA COAT 3"
-
+    "email": "${TEST_USER_EMAIL}",
+    "password": "${TEST_USER_PASSWORD}",
+    "product": "ZARA COAT 3"
   },
-
   {
-    "email" : "shetty@gmail.com",
-    "password": "Iamking@000",
-    "product" : "ADIDAS ORIGINAL"
-
+    "email": "${SECONDARY_USER_EMAIL}",
+    "password": "${SECONDARY_USER_PASSWORD}",
+    "product": "ADIDAS ORIGINAL"
   }
-
 ]
